@@ -13,7 +13,7 @@ html[data-theme="dark"]{
   --shadow:0 2px 12px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:220px} /* v2: anchor jumps must clear the taller centred header */
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--pine);line-height:1.2;margin:0 0 .6em}
@@ -35,15 +35,16 @@ html[data-theme="dark"] .topbar{background:#0f1f16}
 .topbar-inner{display:flex;justify-content:space-between;gap:1em;padding:.45em 20px;flex-wrap:wrap}
 .topbar a{color:#f6d9b8;font-weight:700}
 .site-header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
-.header-inner{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.brand-name{display:block;font-family:Georgia,serif;font-weight:700;font-size:1.25rem;color:var(--pine);line-height:1.1}
-html[data-theme="dark"] .brand-name{color:#e9f2e6}
-.brand-tag{display:block;font-size:.78rem;color:var(--muted)}
-.logo-mark{flex:none}
-.nav-toggle{display:none;background:none;border:2px solid var(--pine);border-radius:8px;width:44px;height:40px;cursor:pointer;margin-left:auto}
+.header-inner{display:flex;flex-direction:column;align-items:stretch;padding-top:12px;padding-bottom:10px}
+/* v2: centred brand row — the logo is the only in-flow child, so it is
+   exactly centred; the toggle buttons are absolutely positioned and
+   cannot offset it. */
+.brand-row{position:relative;display:flex;justify-content:center;padding:2px 0 10px}
+.brand{display:block;text-decoration:none}
+.brand-logo{width:160px;height:auto;border-radius:0}
+.nav-toggle{display:none;background:none;border:2px solid var(--pine);border-radius:8px;width:44px;height:40px;cursor:pointer;position:absolute;left:0;top:50%;transform:translateY(-50%)}
 .nav-toggle span{display:block;height:3px;background:var(--pine);margin:5px 7px;border-radius:2px}
-.main-nav{margin-left:auto;display:flex;align-items:center;gap:18px}
+.main-nav{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
 .main-nav>ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;align-items:center}
 .main-nav a,.nav-sub-toggle{display:block;padding:.55em .7em;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;background:none;border:0;font:inherit;cursor:pointer}
 .main-nav a:hover,.nav-sub-toggle:hover{background:var(--surface-2);color:var(--pine)}
@@ -53,7 +54,7 @@ html[data-theme="dark"] .main-nav a[aria-current="page"]{background:#0f1f16;colo
 .submenu{display:none;position:absolute;top:100%;left:0;min-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);list-style:none;margin:6px 0 0;padding:8px;z-index:60}
 .has-sub.open .submenu{display:block}
 .submenu a{padding:.6em .8em}
-.theme-toggle{background:var(--surface-2);border:1px solid var(--line);border-radius:50%;width:40px;height:40px;font-size:1.15rem;cursor:pointer;color:var(--ink);flex:none}
+.theme-toggle{background:var(--surface-2);border:1px solid var(--line);border-radius:50%;width:40px;height:40px;font-size:1.15rem;cursor:pointer;color:var(--ink);flex:none;position:absolute;right:0;top:50%;transform:translateY(-50%)}
 .btn{display:inline-block;padding:.7em 1.4em;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1rem;line-height:1.3;text-align:center}
 .btn-lg{padding:.85em 1.7em}
 .btn-primary{background:var(--clay);color:#fff}
@@ -93,7 +94,13 @@ html[data-theme="dark"] .eyebrow{color:#f0b98a}
 .breadcrumbs a{color:var(--link)}
 /* layout */
 main{padding-bottom:0}
-.layout{padding:2rem 0 2.5rem}
+/* layout — v3: body content was full-bleed (no max-width, no side padding),
+   so text ran to the viewport edges and was cut off, while the hero, header,
+   footer and CTA band all sit inside .wrap (1160px, centred, 20px sides).
+   .layout now shares exactly the same containment, so body text aligns with
+   the hero text on every page. The >=1000px grid (1fr + 330px side-card) and
+   the sticky side-card are unchanged; they now lay out inside the container. */
+.layout{max-width:1160px;margin:0 auto;padding:2rem 20px 2.5rem}
 .content{max-width:760px}
 .content>.lead,.lead{font-size:1.15rem}
 .content ul,.content ol{margin:0 0 1em;padding-left:1.4em}
@@ -125,7 +132,7 @@ html[data-theme="dark"] .steps li::before{background:#0f1f16;color:#fff}
 .card-link{font-weight:700;color:var(--link)}
 .card a:hover .card-link{text-decoration:underline}
 /* sidebar */
-.side-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.4rem;position:sticky;top:110px}
+.side-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.4rem;position:sticky;top:220px} /* v2: header is taller now (centred logo row + nav row), so the sticky offset was raised from 110px */
 .side-card h2{margin-top:0;font-size:1.3rem}
 .side-card h3{font-size:1.05rem}
 .side-card .btn{display:block;margin:.6em 0}
@@ -167,6 +174,9 @@ html[data-theme="dark"] .cta-band{background:#0f1f16}
 .site-footer{background:var(--pine-deep);color:#dfe8dd;margin-top:0}
 .site-footer a{color:#f6d9b8}
 .footer-grid{display:grid;gap:2rem;padding:2.4rem 20px 1rem}
+/* v2: footer brand block centred as a whole, with the owner's logo above the name */
+.footer-brand{text-align:center}
+.footer-logo{width:160px;height:auto;margin:0 auto .8em;border-radius:0}
 .footer-name{font-family:Georgia,serif;font-size:1.25rem;font-weight:700;color:#fff;margin:0 0 .5em}
 .footer-head{font-weight:800;color:#fff;margin:0 0 .6em}
 .site-footer ul{list-style:none;margin:0;padding:0}
@@ -199,6 +209,6 @@ html[data-theme="dark"] .to-top{background:#e59a63;color:#241407}
   .main-nav>ul{flex-direction:column;align-items:stretch}
   .submenu{position:static;box-shadow:none;border:0;border-left:3px solid var(--clay);border-radius:0;margin:0 0 0 12px;padding:0 0 0 8px}
   .nav-call{margin-top:8px;text-align:center}
-  .theme-toggle{margin-left:0}
-  .header-inner{flex-wrap:wrap}
+  /* v2: smaller logo on narrow screens so it clears the absolute buttons */
+  .brand-logo{width:140px}
 }
